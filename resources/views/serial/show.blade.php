@@ -1,92 +1,87 @@
 @extends('layouts.app')
 
-@section('title', $show['name'] ?? 'Detail Serial')
+@section('title', 'Detail Serial')
 
 @section('content')
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-        <div>
-            <div class="section-kicker">Behind the screen</div>
-            <h1 class="section-title">Detail Serial</h1>
-        </div>
-        <a href="{{ route('serial.index') }}" class="btn btn-berry px-4 py-2">← Kembali ke Pencarian</a>
-    </div>
+    <a href="{{ route('serial.index') }}" class="detail-back">
+        <span aria-hidden="true">←</span> Kembali ke MerryScreen
+    </a>
 
     @if ($error)
-        <div class="notice-card notice-error" role="alert">
-            <strong>Ups, detail serial belum bisa dimuat.</strong>
+        <div class="alert alert-warning" role="alert">
+            <strong>🎄 Detail belum tersedia.</strong>
             <div>{{ $error }}</div>
         </div>
     @elseif ($show)
-        @php
-            $image = $show['image']['original'] ?? ($show['image']['medium'] ?? null);
-            $genres = $show['genres'] ?? [];
-            $rating = $show['rating']['average'] ?? null;
-            $summary = strip_tags($show['summary'] ?? '');
-            $scheduleDays = $show['schedule']['days'] ?? [];
-            $scheduleTime = $show['schedule']['time'] ?? '';
-        @endphp
+        @php $showGenres = $show['genres'] ?? []; @endphp
 
-        <article class="detail-panel">
-            <div class="row g-4 g-lg-5">
+        <div class="mb-3">
+            <span class="section-kicker">✦ Christmas series collection ✦</span>
+        </div>
+
+        <article class="detail-card">
+            <div class="row g-0">
                 <div class="col-12 col-md-4">
-                    @if ($image)
-                        <img src="{{ $image }}" alt="Poster {{ $show['name'] ?? 'serial' }}" class="detail-poster">
-                    @else
-                        <div class="poster-wrap rounded-4">
+                    <div class="detail-poster-panel">
+                        @if (!empty($show['image']['medium']))
+                            <img src="{{ $show['image']['medium'] }}"
+                                alt="Poster {{ $show['name'] }}" class="detail-poster">
+                        @else
                             <div class="poster-empty">
-                                <div class="text-center"><div>📺</div><small class="d-block fs-6">Poster belum tersedia</small></div>
+                                <span aria-hidden="true">🎬</span>
+                                <small>Poster belum tersedia</small>
                             </div>
-                        </div>
-                    @endif
+                        @endif
+                    </div>
                 </div>
 
                 <div class="col-12 col-md-8">
-                    <div class="eyebrow">🎄 MerryScreen featured show</div>
-                    <h2 class="detail-title">{{ $show['name'] ?? 'Tanpa judul' }}</h2>
+                    <div class="detail-content">
+                        <span class="section-kicker">🎬 Serial spotlight</span>
+                        <h1>{{ $show['name'] }}</h1>
 
-                    <div class="result-meta mb-3">
-                        @if ($rating)
-                            <span class="meta-chip">⭐ Rating {{ $rating }}/10</span>
+                        @if (is_array($showGenres) && count($showGenres) > 0)
+                            <div class="detail-genres">
+                                @foreach ($showGenres as $showGenre)
+                                    <span class="genre-chip">{{ $showGenre }}</span>
+                                @endforeach
+                            </div>
                         @endif
-                        @if (!empty($show['status']))
-                            <span class="meta-chip">{{ $show['status'] }}</span>
-                        @endif
-                        @if (!empty($show['type']))
-                            <span class="meta-chip">{{ $show['type'] }}</span>
-                        @endif
-                    </div>
 
-                    <div class="detail-list">
-                        <div class="detail-item"><small>Bahasa</small><strong>{{ $show['language'] ?? '-' }}</strong></div>
-                        <div class="detail-item"><small>Genre</small><strong>{{ implode(', ', $genres) ?: '-' }}</strong></div>
-                        <div class="detail-item"><small>Tanggal tayang perdana</small><strong>{{ $show['premiered'] ?? '-' }}</strong></div>
-                        <div class="detail-item">
-                            <small>Jadwal tayang</small>
-                            <strong>{{ $scheduleDays ? implode(', ', $scheduleDays) : '-' }}{{ $scheduleTime ? ' · ' . $scheduleTime : '' }}</strong>
-                        </div>
-                        <div class="detail-item">
-                            <small>Durasi</small>
-                            <strong>{{ $show['averageRuntime'] ?? $show['runtime'] ?? '-' }}{{ !empty($show['runtime']) || !empty($show['averageRuntime']) ? ' menit' : '' }}</strong>
-                        </div>
-                        <div class="detail-item">
-                            <small>Jaringan / Platform</small>
-                            <strong>{{ $show['network']['name'] ?? ($show['webChannel']['name'] ?? '-') }}</strong>
-                        </div>
-                    </div>
+                        <dl class="detail-facts">
+                            <div class="fact-box">
+                                <dt>Bahasa</dt><dd>{{ $show['language'] ?? '-' }}</dd>
+                            </div>
+                            <div class="fact-box">
+                                <dt>Status</dt><dd>{{ $show['status'] ?? '-' }}</dd>
+                            </div>
+                            <div class="fact-box">
+                                <dt>Rating</dt><dd>⭐ {{ $show['rating']['average'] ?? '-' }}</dd>
+                            </div>
+                            <div class="fact-box">
+                                <dt>Genre</dt>
+                                <dd>{{ is_array($showGenres) && count($showGenres) ? implode(', ', $showGenres) : '-' }}</dd>
+                            </div>
+                        </dl>
 
-                    <h3 class="h5 fw-bold mt-4" style="color: var(--pine-dark);">Sinopsis</h3>
-                    <p class="detail-description">{{ $summary !== '' ? $summary : 'Sinopsis untuk serial ini belum tersedia.' }}</p>
+                        <h2 class="summary-title">Sinopsis Serial</h2>
+                        <p class="summary-text">
+                            {{ strip_tags($show['summary'] ?? 'Ringkasan serial belum tersedia.') }}
+                        </p>
 
-                    <div class="d-flex flex-wrap gap-2 mt-4">
-                        @if (!empty($show['url']))
-                            <a href="{{ $show['url'] }}" target="_blank" rel="noopener noreferrer" class="btn btn-berry px-4 py-2">Lihat di TVmaze ↗</a>
-                        @endif
-                        <a href="{{ route('serial.index') }}" class="btn btn-christmas px-4">Cari Serial Lain</a>
+                        <a href="https://www.tvmaze.com/shows/{{ $show['id'] }}"
+                            class="btn-tvmaze" target="_blank" rel="noopener noreferrer">
+                            Lihat sumber data di TVmaze ↗
+                        </a>
                     </div>
                 </div>
             </div>
         </article>
     @else
-        <div class="notice-card">Detail serial tidak tersedia.</div>
+        <div class="message-panel">
+            <div class="fs-1 mb-2" aria-hidden="true">❄️</div>
+            <strong>Detail serial belum dapat ditampilkan.</strong>
+            <p class="mb-0 mt-1">Silakan kembali ke halaman pencarian.</p>
+        </div>
     @endif
 @endsection
